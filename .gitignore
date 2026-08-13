@@ -4,7 +4,10 @@ data/
 outputs/
 multirun/
 wandb/
-results/
+# Ignore everything under results/ except the .pkl run files (plots are regenerable).
+results/**
+!results/**/
+!results/**/*.pkl
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
