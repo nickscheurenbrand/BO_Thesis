@@ -332,32 +332,39 @@ def run_bo(
 # Run persistence — each (tag, benchmark, kernel, acq) result cached to its own pickle,
 # so several runs can be built up across sessions and plots redrawn without recomputing.
 # --------------------------------------------------------------------------------------
-def _run_path(tag, benchmark, kernel, acq):
-    return RESULTS_DIR / f"{tag}__{benchmark}__{kernel}__{acq}.pkl"
+def _run_path(tag, benchmark, kernel, acq, seed=None):
+    """Cache path for one run. `seed=None` keeps the original seed-less filename
+    (single-seed runs); passing a seed appends `__seed{seed}` so multiple seeds of the
+    same (tag, benchmark, kernel, acq) coexist without clobbering each other."""
+    stem = f"{tag}__{benchmark}__{kernel}__{acq}"
+    if seed is not None:
+        stem += f"__seed{seed}"
+    return RESULTS_DIR / f"{stem}.pkl"
 
 
-def save_run(res, tag, benchmark, kernel, acq, config=None):
+def save_run(res, tag, benchmark, kernel, acq, config=None, seed=None):
     """Persist one run_bo result dict, tagged with its config for provenance."""
     payload = {
         "tag": tag,
         "benchmark": benchmark,
         "kernel": kernel,
         "acq": acq,
+        "seed": seed,
         "config": dict(config or {}),
         "data": res,
     }
-    path = _run_path(tag, benchmark, kernel, acq)
+    path = _run_path(tag, benchmark, kernel, acq, seed=seed)
     with open(path, "wb") as f:
         pickle.dump(payload, f)
     return path
 
 
-def has_run(tag, benchmark, kernel, acq):
-    return _run_path(tag, benchmark, kernel, acq).exists()
+def has_run(tag, benchmark, kernel, acq, seed=None):
+    return _run_path(tag, benchmark, kernel, acq, seed=seed).exists()
 
 
-def load_run(tag, benchmark, kernel, acq):
-    with open(_run_path(tag, benchmark, kernel, acq), "rb") as f:
+def load_run(tag, benchmark, kernel, acq, seed=None):
+    with open(_run_path(tag, benchmark, kernel, acq, seed=seed), "rb") as f:
         return pickle.load(f)
 
 
