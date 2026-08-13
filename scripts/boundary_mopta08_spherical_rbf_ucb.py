@@ -1,0 +1,28 @@
+#!/usr/bin/env python
+# coding: utf-8
+"""
+Boundary analysis for MOPTA08 using the SphericalRBFKernel, UCB acquisition only.
+
+Same stereographic spherical projection as the linear spherical kernel, but an RBF is
+evaluated on the projected sphere points instead of the linear (dot-product) form
+(src.kernels.spherical_rbf.SphericalRBFKernel). Any cached combos for the other kernels
+are reloaded so the plots show them side by side.
+
+Run:  python scripts/boundary_mopta08_spherical_rbf_ucb.py
+"""
+
+import boundary_lib as bl  # inserts project root on sys.path so `src` is importable
+from src.benchmarks import Mopta08
+
+
+def main():
+    bl.run_dataset(
+        "mopta08",
+        make_fn=lambda: Mopta08(noise_std=0.0).to(dtype=bl.DTYPE, device=bl.DEVICE),
+        kernels=["spherical_rbf"],
+        acqs=["ucb"],
+    )
+
+
+if __name__ == "__main__":
+    main()

@@ -50,6 +50,7 @@ if _PROJECT_ROOT not in sys.path:
     sys.path.insert(0, _PROJECT_ROOT)
 
 from src.kernels.spherical_linear import SphericalLinearKernel  # noqa: E402
+from src.kernels.spherical_rbf import SphericalRBFKernel  # noqa: E402
 
 DTYPE = torch.float64
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -61,7 +62,7 @@ KERNELS = ["rbf", "matern"]
 ACQS = ["ei", "ucb"]
 
 # All kernels that may appear in cached results / plots, in stable plot order.
-PLOT_KERNELS = ["rbf", "matern", "spherical"]
+PLOT_KERNELS = ["rbf", "matern", "spherical", "spherical_rbf"]
 
 # UCB exploration weight: acquisition = mu + sqrt(beta) * sigma (standardized space).
 BETA_UCB = 1.0
@@ -77,6 +78,8 @@ COMBO_COLORS = {
     ("matern", "ucb"): "tab:red",
     ("spherical", "ei"): "tab:green",
     ("spherical", "ucb"): "tab:olive",
+    ("spherical_rbf", "ei"): "tab:purple",
+    ("spherical_rbf", "ucb"): "tab:brown",
 }
 
 
@@ -100,6 +103,8 @@ def make_covar_module(kernel: str, d: int):
         return ScaleKernel(MaternKernel(nu=2.5, ard_num_dims=d))
     elif kernel == "spherical":
         return SphericalLinearKernel(ard_num_dims=d)
+    elif kernel == "spherical_rbf":
+        return ScaleKernel(SphericalRBFKernel(ard_num_dims=d))
     else:
         raise ValueError(f"Unknown kernel {kernel!r}")
 
